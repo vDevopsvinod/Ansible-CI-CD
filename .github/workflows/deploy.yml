@@ -1,4 +1,4 @@
-name: Deploy Software
+name: SSM Ansible Deploy
 
 on:
   push:
@@ -14,21 +14,25 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Copy Playbook to EC2
-        uses: appleboy/scp-action@v0.1.7
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ec2-user
-          key: ${{ secrets.EC2_KEY }}
-          source: "install.yml"
-          target: "/home/ec2-user/"
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
-      - name: Run Playbook in EC2
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ec2-user
-          key: ${{ secrets.EC2_KEY }}
-          script: |
-            sudo dnf install ansible -y
-            ansible-playbook /home/ec2-user/install.yml
+      - name: Send SSM Command
+        run: |
+          aws ssm send-command \
+            --instance-ids "${{ secrets.EC2_INSTANCE_ID }}" \
+            --document-name "AWS-RunShellScript" \
+            --comment "Run Ansible Playbook" \
+            --parameters commands='[
+              "sudo dnf install git ansible -y",
+              "cd /home/ec2-user",
+              "rm -rf Ansible-CI-CD",
+              "git clone https://github.com/vDevopsvinod/Ansible-CI-CD.git",
+              "cd Ansible-CI-CD",
+              "ansible-playbook install.yml"
+            ]' \
+            --output text

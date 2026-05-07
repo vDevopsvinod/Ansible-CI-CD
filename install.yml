@@ -1,31 +1,13 @@
 ---
-- name: Install softwares
-  hosts: localhost
+- hosts: web
   become: yes
-  connection: local
 
   tasks:
 
     - name: Install nginx
-      yum:
+      dnf:
         name: nginx
         state: present
-
-    - name: Install git
-      yum:
-        name: git
-        state: present
-
-    - name: Install docker
-      yum:
-        name: docker
-        state: present
-
-    - name: Start docker
-      service:
-        name: docker
-        state: started
-        enabled: yes
 
     - name: Start nginx
       service:
