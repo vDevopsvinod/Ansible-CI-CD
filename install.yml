@@ -1,37 +1,24 @@
 ---
-- name: Install softwares in EC2
-  hosts: web
+- name: Install softwares
+  hosts: localhost
   become: yes
+  connection: local
 
   tasks:
 
-    - name: Update packages
-      apt:
-        update_cache: yes
-
     - name: Install nginx
-      apt:
+      yum:
         name: nginx
         state: present
 
     - name: Install git
-      apt:
+      yum:
         name: git
         state: present
 
     - name: Install docker
-      apt:
-        name: docker.io
-        state: present
-
-    - name: Install java
-      apt:
-        name: openjdk-17-jdk
-        state: present
-
-    - name: Install unzip
-      apt:
-        name: unzip
+      yum:
+        name: docker
         state: present
 
     - name: Start docker
