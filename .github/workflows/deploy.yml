@@ -30,4 +30,5 @@ jobs:
           username: ec2-user
           key: ${{ secrets.EC2_KEY }}
           script: |
+            sudo dnf install ansible -y
             ansible-playbook /home/ec2-user/install.yml
